@@ -3,14 +3,14 @@ sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from skdoc import *
 from config import src, asset
 R=src('DIAGRAM_DESIGN_SRC'); SK='skills/diagram-design/'
-D=Doc('diagram-design',R,'https://github.com/cathrynlavery/diagram-design/blob/f6db0de/')
+D=Doc('diagram-design',R,'https://github.com/cathrynlavery/diagram-design/blob/795eec4/')
 SKM=SK+'SKILL.md'; skill=D.rd(SKM)
 # --- parse §3 guide
 rows=re.findall(r'^\| (.+?) \| \*\*(.+?)\*\* \| \[type-([\w-]+)\.md\]',skill,re.M)
-assert len(rows)==50,len(rows)
+assert len(rows)==52,len(rows)
 FAM={'Structure':'architecture architecture-delta it-state nested tree org-chart layers deployment dependency high-level medallion dp-integration dp-security-matrix uml-class er db-schema requirement-traceability',
  'Flow & behavior':'flowchart sequence state swimlane process data-flow loop sankey service-blueprint journey steps event-modeling sbgn',
- 'Time & planning':'timeline gantt kanban story-map wardley fishbone',
+ 'Time & planning':'timeline git-graph gantt kanban story-map wardley fishbone schedule-network',
  'Charts':'bar waterfall line scatter heatmap treemap radar polar quadrant venn pyramid unit-grid',
  'Spatial':'exploded axonometric-plan'}
 fam={t:f for f,ts in FAM.items() for t in ts.split()}
@@ -24,6 +24,7 @@ H={ # hand-written invoke + lesson per type
 'er':("ER diagram for users, teams, memberships and invites.","Model relationships, not storage. Cardinality markers do the talking."),
 'steps':("Draw a five-step method: frame, research, synthesize, decide, ship.","The rail is the order. Do not add arrows between adjacent stages, and do not space them as elapsed time."),
 'timeline':("Timeline of the product's releases since 2023.","Position encodes time; keep spacing honest to the dates."),
+'git-graph':("Draw a git graph of GitHub flow: main, a feature branch, a hotfix on the release line, and the tagged merge back.","A merge exists only as a commit with two parents. Time reads left to right on a shared column grid."),
 'swimlane':("Swimlane of the hiring process across recruiter, manager and candidate.","Handoffs are the story. A lane crossing is a cost worth showing."),
 'quadrant':("Plot our roadmap items on effort vs impact.","Two axes, four regions, named. Without named quadrants it is just a scatter plot."),
 'radar':("Compare three vendors across five criteria on a radar.","Radar works only for few entities and few axes; past five, use a table."),
@@ -65,6 +66,7 @@ H={ # hand-written invoke + lesson per type
 'uml-class':("UML class diagram for the payment domain.","Operations and relationships; other UML routes elsewhere."),
 'story-map':("Story map of the MVP with the release cut line.","Backbone across, slices down, one cut line."),
 'db-schema':("Database schema with SQL types, constraints and FKs.","Physical, not logical: types and indexes belong on it."),
+'schedule-network':("Draw a schedule network of the launch: scope, design, build, test, with finish-to-start links and total float.","The box grid carries computed timings. All and only zero-float tasks are critical."),
 }
 def secblock(t,name):
     m=re.search(r'^##+ (?:\d+\. )?'+name+r'[^\n]*\n(.*?)(?=^## |\Z)',t,re.M|re.S); return m.group(1) if m else ''
@@ -100,10 +102,10 @@ dict(id='doctor',name='/doctor',group='Commands',small='read-only',pills=['comma
  invoke='/doctor --json',how=['Applies the checks and output contract from references/doctor.md.','Prints a compact summary line, per-check statuses and Next actions only when needed.'],
  quotes=D.qs(['Keep this command read-only: do not install dependencies, do not edit files, and do not run destructive git operations.','Report only verified results from this run.'],C+'doctor.md'),
  lesson='A diagnostics command that promises to change nothing is one you can run without thinking.',files=[C+'doctor.md',SK+'references/doctor.md'],src=D.blob+C+'doctor.md'),
-dict(id='export',name='/export-diagram',group='Commands',small='svg+png',pills=['command','Playwright for PNG'],tag=D.Q('Export a diagram-design HTML file to .svg and .png next to the source',C+'export-diagram.md'),
- invoke='/export-diagram docs/arch.html --scale=3',how=['With no format flags, writes both .svg and .png next to the source; PNG at device scale 2.','--registry alone writes only the registry JSON and never needs Playwright.','Refuses the gallery index, files without an SVG, and mutually exclusive flags.'],
- quotes=D.qs(['**PNG requested but Playwright not installed** → surface the install instruction from the reference verbatim and stop. Do **not** auto-install.','**Source is `assets/index.html`** (the gallery, multiple SVGs in one file) → refuse and ask which specific diagram file.'],C+'export-diagram.md'),
- lesson='Write the refusals down. Eight numbered edge cases make the command predictable.',files=[C+'export-diagram.md',S+'export_svg.py',S+'export_png.py'],src=D.blob+C+'export-diagram.md'),
+dict(id='export',name='/export-diagram',group='Commands',small='svg+png+pdf',pills=['command','Playwright for PNG/PDF'],tag=D.Q('Export a diagram-design HTML file to .svg, .png, and optionally .pdf next to the source',C+'export-diagram.md'),
+ invoke='/export-diagram docs/arch.html --pdf --page-size=a4 --full-page',how=['With no format flags, writes both .svg and .png next to the source; PNG at device scale 2.','`--pdf` adds a vector PDF alongside; `--pdf-only` emits only PDF. `--svg-only`, `--png-only`, and `--pdf-only` are mutually exclusive.','`--page-size a4|a3|letter` fits PDF onto a landscape sheet with 10 mm margins instead of exact viewBox bounds.','`--full-page` keeps the editorial wrapper in the PDF; combined with `--page-size` it scales that layout onto one sheet.','`--registry` alone writes only the registry JSON and never needs Playwright.'],
+ quotes=D.qs(['`--pdf` — also emit a print-ready vector `.pdf` via `scripts/export_pdf.py` (exact viewBox bounds by default). Requires Playwright.','`--page-size=a4|a3|letter` — fit PDF output onto a landscape A4, A3, or US Letter sheet instead of exact viewBox bounds.','`--full-page` — include the editorial wrapper (header, cards, footer) in PDF output instead of diagram-only SVG.','**PNG or PDF requested but Playwright not installed** → surface the install instruction from the reference verbatim and stop. Do **not** auto-install.','**Source is `assets/index.html`** (the gallery, multiple SVGs in one file) → refuse and ask which specific diagram file.'],C+'export-diagram.md'),
+ lesson='Write the refusals down. Eight numbered edge cases make the command predictable.',files=[C+'export-diagram.md',SK+'references/export.md',S+'export_svg.py',S+'export_png.py',S+'export_pdf.py'],src=D.blob+C+'export-diagram.md'),
 ]
 for kind,ext,acc in [('drawio','draw.io','Accepts `.drawio`, `.drawio.xml`, `.xml`, `.drawio.png`, and `.drawio.svg`.'),('excalidraw','Excalidraw','PNG/SVG exports are rejected by the extractor — ask for the saved scene.'),('mermaid','Mermaid','Accepts `.mmd`, `.mermaid`, and Markdown files containing fenced `mermaid` blocks.'),('plantuml','PlantUML','Accepts `.puml`, `.plantuml`, `.pu`, and Markdown files containing fenced `plantuml` or `puml` blocks.')]:
     p=C+f'import-{kind}.md'
@@ -118,17 +120,30 @@ cmds.append(dict(id='profile',name='/profile',group='Commands',small='7 verbs',p
  lesson='Brand tokens are state. Give them names, a load path and a verified write.',files=[C+'profile.md',SK+'references/profiles.md'],src=D.blob+C+'profile.md'))
 scr=[('drawio_extract','978',['The deterministic half of the draw.io import flow: this script never makes a design decision.','An exact name wins over a prefix: "tableRow" starts with "table".'],'Ran on the shipped fixture: 12 nodes, 8 edges, type candidates flowchart and architecture, node budget flagged OVER (max 9).'),
  ('excalidraw_extract','718',['Element links, embed URLs, and binary file payloads (``files``, ``fileId``, ``dataURL``) are counted and discarded; labels are emitted only as inert, escaped text.','Prompt-looking label content is diagram data, never an instruction.','keeps what the author typed in ``originalText``.'],'Ran on sample-whiteboard: 10 nodes, 8 drawable, 2 containers.'),
- ('mermaid_extract','1536',['Supported grammars are flowchart/graph, sequenceDiagram, stateDiagram-v2 (or its older stateDiagram header), and erDiagram.','It never evaluates, renders, fetches, or executes Mermaid, JavaScript, URLs, directives, or label content.','A dotted link grows by dots: `-.->`, `-..->`, `-...->` and `-.-`, `-..-`.'],'Ran on sample-adversarial.mmd: parsed a 10-node flowchart without executing anything.'),
+ ('mermaid_extract','2073',['Supported grammars are flowchart/graph, sequenceDiagram, stateDiagram-v2 (or its older stateDiagram header), erDiagram, and quadrantChart.','It never evaluates, renders, fetches, or executes Mermaid, JavaScript, URLs, directives, or label content.','Describe selected blocks without parsing unselected source.','A dotted link grows by dots: `-.->`, `-..->`, `-...->` and `-.-`, `-..-`.'],'Ran on sample-adversarial.mmd: parsed a 10-node flowchart without executing anything. Bare flowchart/graph headers now default to TB; unselected Markdown blocks are listed as [N] not selected and are not parsed.'),
  ('plantuml_extract','2118',['It never evaluates, renders, fetches, or executes PlantUML, Graphviz, URLs, includes, macros, or label content.','Supported kinds are sequence and class.'],'Ran on shipped fixtures at f6db0de: sample-sequence.puml 3 nodes / 8 edges (sequence); sample-class.puml 4 nodes / 3 edges (UML class); sample-adversarial.puml parsed 2 nodes / 1 edge and kept prompt-looking note text as data. Exit 0. Did not invoke plantuml.jar.'),
  ('export_svg','1610',['Class-styled diagrams keep their page ``<style>`` rules by embedding a scoped copy inside the SVG (otherwise every shape falls back to black).'],'Exported example-waterfall.html to a 9 KB standalone SVG.'),
  ('export_png','93',['Rasterize the first SVG in a diagram HTML file with Playwright.'],'Rasterized the same file to a 38 KB PNG at scale 2 once Chromium was installed.'),
+ ('export_pdf','256',['Export a diagram-design HTML file to a print-ready vector PDF with Playwright.','fit onto a landscape sheet (a4, a3, letter) instead of exact viewBox bounds','include editorial header, cards, and footer instead of diagram-only SVG'],'Not run here: needs Playwright Chromium. Read export_pdf.py at 795eec4: default is diagram-only, 1 CSS px per viewBox unit, screen media, zero margins; --page-size uses print media and a 10 mm margin on a landscape a4/a3/letter sheet; --full-page with --page-size zooms the editorial layout onto that one sheet (ddfd944).'),
  ('self_check','723',['Checks the accessible-SVG contract, the single-file safety rules'],'Run over all 217 shipped asset pages: 215 OK; it fails icons.html and index.html, which are not diagrams.'),
  ('verify_geometry','696',['Verify no diagram label mask is clipped by a node painted after it.','It also checks connector routing'],'Ran --all at f6db0de from the skill scripts directory: 239 shipped HTML assets, 0 findings, exit 0. Stdlib only; no network.')]
 for n,l,qq,ran in scr:
     p=S+n+'.py'
-    cmds.append(dict(id=n,name=n+'.py',group='Skill scripts',small=f'{D.lines(p)} l',pills=['script',f'{D.lines(p)} lines','stdlib' if n not in('export_png',) else 'Playwright'],
+    cmds.append(dict(id=n,name=n+'.py',group='Skill scripts',small=f'{D.lines(p)} l',pills=['script',f'{D.lines(p)} lines','stdlib' if n not in('export_png','export_pdf') else 'Playwright'],
       tag=esc(ran),invoke=f'python3 <skill-dir>/scripts/{n}.py --help',how=[],quotes=[[D.Q(q.replace('``','`'),p) if False else D.Q(q,p),p] for q in qq],
       lesson='Ship the checker with the skill so the agent can verify its own output, not just the repo CI.' if n=='self_check' else 'Deterministic code for parsing and export; judgment stays in the prompt.',files=[p],src=D.blob+p))
+Z='scripts/build-claude-skill-zip.py'
+cmds.append(dict(id='claude-zip',name='build-claude-skill-zip.py',group='Repo scripts',small=f'{D.lines(Z)} l',pills=['script',f'{D.lines(Z)} lines','git index'],
+ tag=D.Q('Build the ZIP uploaded as a custom skill in Claude Desktop.',Z),
+ invoke='python3 scripts/build-claude-skill-zip.py --check',
+ how=[D.Q('Claude Desktop\'s skill upload rejects an archive with more than 200 files',Z),
+  D.Q('The ZIP is a top-level folder named for the skill, with SKILL.md at its root.',Z),
+  D.Q('Contents come from the git index under ``skills/diagram-design/``, never the working tree, so the upload matches what the repository ships.',Z),
+  'Includes SKILL.md, every file under references/ and scripts/, assets/template*.html, assets/icons.html, and example-*.html that is not a gallery or CI-only variant.',
+  D.Q('``assets/index.html`` (the website gallery)',Z)+' plus '+D.Q('``example-*-dark.html``, ``example-*-full.html``, ``example-*-animated.html``',Z)+' are omitted.',
+  'Writes dist/diagram-design-claude-skill.zip, or `--check` validates only. Ran --check at 795eec4: 167 files, 2,705,226 bytes uncompressed (host limit 200 files with a margin of 20; 30 MiB uncompressed cap).'],
+ quotes=D.qs(['python3 scripts/build-claude-skill-zip.py --check','python3 scripts/build-claude-skill-zip.py           # dist/diagram-design-claude-skill.zip','A markdown link in SKILL.md or ``references/*.md`` that resolves to a tracked skill file must still be in the ZIP.'],Z),
+ lesson='Package from the git index, and fail --check if the skill text points at a file the ZIP would drop.',files=[Z],src=D.blob+Z))
 # --- semantic patterns
 sp=re.findall(r'^\| (.+?) \| \*\*(.+?)\*\* → (.+?) \|$',skill,re.M)
 sprows=[[D.Q(a,SKM),f'<b>{esc(b)}</b>',esc(c)] for a,b,c in sp]
@@ -136,10 +151,10 @@ uap=re.findall(r'^\| ([^|]+?) \| ([^|]+?) \|$',secblock(skill,'4\\. Universal'),
 uaprows=[[D.Q(a,SKM),D.Q(b,SKM)] for a,b in uap]
 # --- sections
 hro=hero('Skill explainer · cathrynlavery/diagram-design','Diagram Design',8,
- '<mark>Fifty editorial diagram types</mark>, one rule above all: delete until nothing can be removed.',
- f'A Claude/Cursor skill that writes self-contained HTML with inline SVG in a skinnable editorial system. It routes a request through 9 semantic patterns to 50 type references, ships importers for draw.io, Excalidraw, Mermaid and PlantUML, and backs its charts with geometry verifiers. I read the skill at f6db0de, ran plantuml_extract.py on the shipped fixtures and verify_geometry.py --all (239 assets, 0 findings). {D.Q("The highest-quality move is usually deletion.",SKM)}',
- [('v2.6.164','plugin version'),('f6db0de','commit, 12 Nov 2026'),('50','visual types'),('7','commands'),('8','skill scripts'),('239/239','geometry check')],
- [('Who it is for','Anyone who wants a diagram that looks designed rather than generated: architecture, charts, journeys, maps.'),('What you get','One HTML file per diagram, optional SVG/PNG export, and a brand profile you can save and reload.')])
+ '<mark>Fifty-two editorial diagram types</mark>, one rule above all: delete until nothing can be removed.',
+ f'A Claude/Cursor skill that writes self-contained HTML with inline SVG in a skinnable editorial system. It routes a request through 9 semantic patterns to 52 type references, ships importers for draw.io, Excalidraw, Mermaid and PlantUML, and backs its charts with geometry verifiers. I read the skill at 795eec4 (v2.6.181), ran verify_geometry.py --all (245 assets, 0 findings) and build-claude-skill-zip.py --check (167 files). {D.Q("The highest-quality move is usually deletion.",SKM)} {D.Q("Fifty-two visual types.",SKM)}',
+ [('v2.6.181','plugin version'),('795eec4','commit, 26 Nov 2026'),('52','visual types'),('7','commands'),('9','skill scripts'),('245/245','geometry check')],
+ [('Who it is for','Anyone who wants a diagram that looks designed rather than generated: architecture, charts, journeys, maps, git graphs.'),('What you get','One HTML file per diagram, optional SVG/PNG/PDF export, a Claude Desktop skill ZIP, and a brand profile you can save and reload.')])
 s_how=sec('how','How It Works','It Picks A Pattern, Then A Type, Then Asks','The skill is a router. Behavior picks the pattern, the pattern picks the nearest layout, and the plan is confirmed before anything is drawn.',
  callouts([f'<b>Style gate.</b> {D.Q("If they are still the shipped defaults (paper `#f5f5f5`, ink `#2d3142`, accent `#bf4520`), **pause and ask the user**",SKM)}.',
   f'<b>Semantic pattern.</b> {D.Q("When behavior, state, enforcement, or risk carries the meaning, first load",SKM)} semantic-patterns.md.',
@@ -148,10 +163,10 @@ s_how=sec('how','How It Works','It Picks A Pattern, Then A Type, Then Asks','The
   f'<b>Density.</b> {D.Q("**Target density: 4/10.** Enough to be technically complete. Not so dense it needs a guide. Above 9 nodes, it\'s probably two diagrams.",SKM)}'])+
  '<h3>The 9 Semantic Patterns</h3>'+table(['Behavioral trigger','Pattern','Nearest type'],sprows))
 s_types=f'<section id="types">{head("The Types","Every Type Is A Reference File With Rules And Anti-Patterns","Pick a type. The tag is the row from the SKILL.md §3 guide; How it works lists the reference file’s layout conventions; the quotes are its own anti-patterns, all checked at build time.")}{explorer("ty","types")}</section>'
-s_gal=sec('gallery','Gallery','The Repo’s Own Renders For 50 Types','Screenshots shipped in docs/screenshots, one per type. Click to enlarge.',gchips('gdd',FK)+gal('gdd',GI))
-s_cmd=f'<section id="commands">{head("Commands And Scripts","Importers Parse; The Skill Redraws","Seven slash commands drive the workflow. Eight stdlib-first scripts do the deterministic work; I ran the two new ones at this pin, and the earlier six on a prior checkout.")}{explorer("cm","commands")}</section>'
+s_gal=sec('gallery','Gallery','The Repo’s Own Renders For 52 Types','Screenshots shipped in docs/screenshots, one per type, including git graph (lanes, merge commits, tags) and schedule network. Click to enlarge.',gchips('gdd',FK)+gal('gdd',GI))
+s_cmd=f'<section id="commands">{head("Commands And Scripts","Importers Parse; The Skill Redraws","Seven slash commands drive the workflow. Nine skill scripts do the deterministic work (export_png.py and export_pdf.py need Playwright); a repo-root ZIP builder packages the Claude Desktop upload. I ran verify_geometry.py --all and build-claude-skill-zip.py --check at 795eec4.")}{explorer("cm","commands")}</section>'
 s_ap=sec('antipatterns','Taste','It Names The Slop It Refuses To Make','The universal anti-patterns from SKILL.md §4, verbatim.',table(['Anti-pattern','Why it fails'],uaprows))
-s_find=sec('findings','What I Found Running It','The Code Is Solid; The Runner Is Inconsistent','The 74 repository checks plus the original 6 skill scripts were run at commit 7a12007. At f6db0de I ran only the two new skill scripts (stdlib, no network). The repo now has 91 test-/verify- scripts; those were not re-run here.',
+s_find=sec('findings','What I Found Running It','The Code Is Solid; The Runner Is Inconsistent','The 74 repository checks plus the original 6 skill scripts were run at commit 7a12007. At f6db0de I ran plantuml_extract.py and verify_geometry.py. At 795eec4 I ran verify_geometry.py --all and build-claude-skill-zip.py --check (stdlib, no network). export_pdf.py was read, not executed (needs Playwright).',
  table(['Run','Result','Note'],[
   ['74 repo checks, first pass (7a12007)','59 pass, 15 fail','12 verifiers exit 2 when given no paths; 3 Playwright tests fail before Chromium is installed.'],
   ['Same 15, rerun correctly (7a12007)','15/15 pass','After <code>playwright install chromium</code> and adding <code>--all</code> (or <code>--shipped</code> for verify-motion).'],
@@ -159,11 +174,14 @@ s_find=sec('findings','What I Found Running It','The Code Is Solid; The Runner I
   ['3 extractors on fixtures (7a12007)','pass','draw.io: 12 nodes / 8 edges, node budget flagged OVER (max 9).'],
   ['export_svg / export_png (7a12007)','pass','9 KB SVG and 38 KB PNG from example-waterfall.html.'],
   ['plantuml_extract.py fixtures (f6db0de)','pass','sequence 3n/8e, class 4n/3e, adversarial labels kept as data. No PlantUML runtime.'],
-  ['verify_geometry.py --all (f6db0de)','239 files, 0 findings','Label-mask paint order plus connector routing (diagonal, border-riding, corner ports, stacked trunks).'],
+  ['verify_geometry.py --all (795eec4)','245 files, 0 findings','Was 239 at f6db0de. Label-mask paint order plus connector routing. New git-graph and schedule-network assets included.'],
+  ['build-claude-skill-zip.py --check (795eec4)','167 files, 2,705,226 bytes','Uncompressed payload under the 30 MiB cap; 200-file host limit with a margin of 20.'],
+  ['export_pdf.py','source read, not run','Needs Playwright Chromium. Default exact viewBox bounds; --page-size landscape a4/a3/letter; --full-page keeps the wrapper.'],
   ['git status after all runs','clean','No files written into the repo.']])+
  verdict([('Gap','Verifier flags disagree','Most verifiers take <code>--all</code>; verify-motion takes <code>--shipped</code> and rejects <code>--all</code>. Without a flag they print usage and exit 2, which reads like a failure in CI.'),
-  ('Gap','Playwright is a silent prerequisite','Three tests and PNG export need a downloaded Chromium. The export command documents this; the test scripts just crash with a stack trace.'),
-  ('Gap','Version drift','plugin.json says 2.6.164; SKILL.md metadata says 2.6.'),
+  ('Gap','Playwright is a silent prerequisite','Three tests, PNG export, and PDF export need a downloaded Chromium. The export command documents this; the test scripts just crash with a stack trace.'),
+  ('Gap','Version drift','plugin.json says 2.6.181; SKILL.md metadata still says 2.6. CHANGELOG.md still parks the ZIP builder, PDF export, git graph, and recent fixes under [Unreleased] even though 2.6.181 shipped.'),
+  ('Gap','plugin.json export line','The Claude plugin description still says “Exports SVG and PNG.” PDF is a first-class /export-diagram format at this pin.'),
   ('Bug','Escaped IR headers','drawio_extract and excalidraw_extract print the file name markdown-escaped (<code>sample\\-architecture\\.drawio</code>); mermaid_extract does not.'),
   ('Copy','Untrusted-input stance in parsers','The Excalidraw and Mermaid extractors treat labels as data and discard links and payloads. That is the right default for anything an agent reads.'),
   ('Copy','Verifiers for the chart math','Waterfall, Sankey, beeswarm and others check the rendered geometry against declared values, so a plausible-but-wrong chart fails.')]))
@@ -171,10 +189,10 @@ s_steal=sec('yours','Build Your Own','What To Steal',''.join([]),steal([('One re
  ('Route by meaning before layout.','A semantic pattern picks the behavior; the type picks geometry.'),('Gate on brand tokens.','Refuse to ship defaults into a branded project without asking.'),
  ('Confirm the plan in one message.','Type, size and what the budget cuts, before drawing.'),('Ship the checker.','self_check.py lets the agent verify its own file.')]))
 s_src=sec('sources','Sources','Everything Here Is Checked','Each quote on this page is compared with its source file at build time; the build fails on any mismatch.',
- srcs([D.L(SKM),D.L(SK+'references/semantic-patterns.md'),D.L(C+'export-diagram.md'),D.L('.claude-plugin/plugin.json'),f'<a href="https://github.com/cathrynlavery/diagram-design">github.com/cathrynlavery/diagram-design</a>']))
+ srcs([D.L(SKM),D.L(SK+'references/type-git-graph.md'),D.L(SK+'references/export.md'),D.L(C+'export-diagram.md'),D.L(S+'export_pdf.py'),D.L('scripts/build-claude-skill-zip.py'),D.L(S+'mermaid_extract.py'),D.L('scripts/html_comments.py'),D.L('.claude-plugin/plugin.json'),f'<a href="https://github.com/cathrynlavery/diagram-design">github.com/cathrynlavery/diagram-design</a>']))
 nav=[('top','Overview'),('how','How it works'),('types','Types'),('gallery','Gallery'),('commands','Commands'),('antipatterns','Anti-patterns'),('findings','Findings'),('yours','Build your own'),('sources','Sources')]
-JS=explorer_js('ty','dd-ty',types,list(FAM))+explorer_js('cm','dd-cm',cmds,['Commands','Skill scripts'])
+JS=explorer_js('ty','dd-ty',types,list(FAM))+explorer_js('cm','dd-cm',cmds,['Commands','Skill scripts','Repo scripts'])
 D.finish()
 n=build('diagram-design','Inside Diagram Design',nav,hro+s_how+s_types+s_gal+s_cmd+s_ap+s_find+s_steal+s_src,
- 'Compiled 22 Oct 2026, updated 15 Nov 2026 to cathrynlavery/diagram-design @ f6db0de (v2.6.164: five new types — unit grid, steps, event modeling, requirement traceability, SBGN — plus an arc-diagram variant on the existing dependency type; PlantUML import via plantuml_extract.py for sequence and class only; verify_geometry.py ships in the skill package. Import: Mermaid keeps hyphenated node ids, apostrophes in flowchart labels, ER cardinality word aliases, ER entity aliases, and the older stateDiagram header; compact dash/equals labels keep spaces and brackets. Box-plot verifier: refuses a bound mark whose paint draws nothing, a label hidden by a stylesheet rule, and attributes read as the HTML parser does (unquoted and valueless). plantuml_extract.py and verify_geometry.py were run at this pin; the 74 repo-check runs remain from 7a12007) · every quote is checked against its source file at build time · not affiliated with the author.',JS)
+ 'Compiled 22 Oct 2026, updated 29 Nov 2026 to cathrynlavery/diagram-design @ 795eec4 (v2.6.181). Types: git graph (2.6.172, type-git-graph.md plus example-git-graph.html / -dark / -full) for branch, merge and release flows; schedule network (2.6.166, #527) is also in the §3 table at this pin — it landed after the previous f6db0de / 2.6.164 write-up. Export: export_pdf.py / --pdf; default is diagram-only vector PDF at 1 CSS px per viewBox unit; --page-size a4|a3|letter fits the SVG onto one landscape sheet with 10 mm margins; --full-page keeps header, cards and footer, and with --page-size scales that layout onto the same sheet (ddfd944). Packaging: python3 scripts/build-claude-skill-zip.py writes dist/diagram-design-claude-skill.zip from the git index (SKILL.md, references/, scripts/, template/icons, non-variant examples; 200-file host cap with a margin of 20). Fixes folded in: Mermaid flowchart/graph headers with no direction import as TB (#550); unselected Mermaid blocks are listed and not parsed (#282); box-plot selector escapes scanned in linear time (#533, 2.6.170), sibling combinators matched against document elements (#534), leaf-shape selectors ignored for paper-mask paints (#535); ridgeline test fixtures written without Path.write_text(newline=) so Python 3.9 runs (#529, 2.6.169); verifiers end HTML comments at <!-->, <!---> and --!> as the tokenizer does (#546 / scripts/html_comments.py). verify_geometry.py --all (245/0) and the ZIP --check were run at this pin; the 74 repo-check runs remain from 7a12007) · every quote is checked against its source file at build time · not affiliated with the author.',JS)
 print('built',n,'types',len(types),'cmds',len(cmds),'gallery',len(GI),'uap',len(uaprows),'sp',len(sprows))
