@@ -19,9 +19,9 @@ Each doc quotes its source repo and checks every quote at build time (build fail
 | Var | Repo |
 |---|---|
 | `PSTACK_SRC` | github.com/cursor/plugins (contains `pstack/`, full history) |
-| `DIAGRAM_DESIGN_SRC` | github.com/cathrynlavery/diagram-design @ 795eec4 |
+| `DIAGRAM_DESIGN_SRC` | github.com/cathrynlavery/diagram-design @ d493a68 |
 | `ILLO_SRC` | github.com/tmchow/illo-skill @ 0b0abee |
-| `DRAWIO_SRC` | github.com/jgraph/drawio-mcp @ b7941af |
+| `DRAWIO_SRC` | github.com/jgraph/drawio-mcp @ e04d66a |
 | `PRETTY_MERMAID_SRC` | github.com/imxv/Pretty-mermaid-skills @ e234ab7 |
 | `EXCALIDRAW_SRC` | github.com/yctimlin/mcp_excalidraw @ 4104b33 |
 | `MATTPOCOCK_SKILLS_SRC` | github.com/mattpocock/skills @ 5beb35b (the five `mattpocock-*` docs) |
