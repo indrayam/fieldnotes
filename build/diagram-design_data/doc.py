@@ -1,7 +1,7 @@
-import sys,os,re,json,glob
+import sys,os,re,glob
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from skdoc import *
-from config import src, asset
+from config import src
 R=src('DIAGRAM_DESIGN_SRC'); SK='skills/diagram-design/'
 D=Doc('diagram-design',R,'https://github.com/cathrynlavery/diagram-design/blob/d493a68/')
 SKM=SK+'SKILL.md'; skill=D.rd(SKM)

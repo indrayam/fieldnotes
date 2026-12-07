@@ -1,4 +1,3 @@
-import re
 import os
 from explorer import CSS as XCSS, JS as XJS
 CSS=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'base.css')).read()

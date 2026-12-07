@@ -1,7 +1,7 @@
 # Shared builder for the explorer-style skill explainers (same template as pst.py / Inside pstack).
 # A doc lives in build/<slug>_data/doc.py and uses the helpers below. Every quote goes through Doc.Q,
 # which checks it against its source file and makes the build fail on any mismatch.
-import sys,os,re,json,subprocess,html as H
+import sys,os,re,subprocess,html as H
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from shell import page, esc, code
 from explorer import explorer, data_js

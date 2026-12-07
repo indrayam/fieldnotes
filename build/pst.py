@@ -75,7 +75,6 @@ TLOC=int(sh("find pstack/skills -type f -name '*.test.ts' -not -path '*node_modu
 RUNS=json.load(open(DD+'/runs.json'))
 MODELS=re.findall(r'^([a-z][a-z ,/-]+): ((?:claude|grok)[^\n]*)$',rd('skills/setup-pstack/SKILL.md'),re.M)
 assert len(MODELS)==17, len(MODELS)
-NRULE=len(re.findall(r'^\| \d+ \|',rd('skills/unslop/SKILL.md'),re.M))
 small=min((p for p in PR if not p['stub']),key=lambda p:p['words'])
 # ---------- quote checks for prose sections ----------
 README='README.md'; G2='docs/guide/02-poteto-mode.md'; G7='docs/guide/07-overnight.md'
