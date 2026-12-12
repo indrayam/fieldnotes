@@ -15,7 +15,7 @@ SOURCES = {  # env var: (default, what to clone)
     'MATTPOCOCK_SKILLS_SRC': ('/workspace/dorothy-docs/_scratch/mattpocock-skills', 'github.com/mattpocock/skills @ 5beb35b'),
     'IMPECCABLE_SRC': ('/workspace/dorothy-docs/_scratch/impeccable', 'github.com/pbakaus/impeccable @ 9368675'),
     'HALLMARK_SRC': ('/workspace/dorothy-docs/_scratch/hallmark', 'github.com/nutlope/hallmark @ 7ec8682'),
-    'UIUXPROMAX_SRC': ('/workspace/dorothy-docs/_scratch/ui-ux-pro-max-skill', 'github.com/nextlevelbuilder/ui-ux-pro-max-skill @ b7d5353'),
+    'UIUXPROMAX_SRC': ('/workspace/dorothy-docs/_scratch/ui-ux-pro-max-skill', 'github.com/nextlevelbuilder/ui-ux-pro-max-skill @ d638695'),
 }
 def src(var):
     default, what = SOURCES[var]
