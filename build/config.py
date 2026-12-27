@@ -7,11 +7,11 @@ SITE = os.path.join(ROOT, 'site')
 ASSETS = os.path.join(BUILD, 'assets')
 SOURCES = {  # env var: (default, what to clone)
     'PSTACK_SRC': ('/workspace/src/plugins-latest', 'github.com/cursor/plugins (needs pstack/ inside, full git history)'),
-    'DIAGRAM_DESIGN_SRC': ('/home/box/diagram-design', 'github.com/cathrynlavery/diagram-design @ 95425dd'),
+    'DIAGRAM_DESIGN_SRC': ('/home/box/diagram-design', 'github.com/cathrynlavery/diagram-design @ 987b526'),
     'ILLO_SRC': ('/home/box/illo-skill', 'github.com/tmchow/illo-skill @ 0b0abee'),
-    'DRAWIO_SRC': ('/home/box/drawio-skill', 'github.com/jgraph/drawio-mcp @ 43cbb80'),
+    'DRAWIO_SRC': ('/home/box/drawio-skill', 'github.com/jgraph/drawio-mcp @ cbd9d66'),
     'PRETTY_MERMAID_SRC': ('/home/box/pretty-mermaid-skills', 'github.com/imxv/Pretty-mermaid-skills @ e234ab7'),
-    'EXCALIDRAW_SRC': ('/home/box/mcp_excalidraw', 'github.com/yctimlin/mcp_excalidraw @ 4104b33'),
+    'EXCALIDRAW_SRC': ('/home/box/mcp_excalidraw', 'github.com/yctimlin/mcp_excalidraw @ 891b02d'),
     'MATTPOCOCK_SKILLS_SRC': ('/workspace/dorothy-docs/_scratch/mattpocock-skills', 'github.com/mattpocock/skills @ 5beb35b'),
     'IMPECCABLE_SRC': ('/workspace/dorothy-docs/_scratch/impeccable', 'github.com/pbakaus/impeccable @ 9368675'),
     'HALLMARK_SRC': ('/workspace/dorothy-docs/_scratch/hallmark', 'github.com/nutlope/hallmark @ 7ec8682'),
